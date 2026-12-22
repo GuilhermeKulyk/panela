@@ -1,0 +1,46 @@
+{"pergunta": "tem alguma receita com tucupi?", "esperadas": ["arroz-com-jambu-e-tucupi", "frango-no-tucupi"], "tipo": "direta"}
+{"pergunta": "o que dá pra fazer com camarão seco?", "esperadas": ["bobo-maranhense", "arroz-de-cuxa", "vatapa-de-inhame"], "tipo": "direta"}
+{"pergunta": "prato com quirera de milho e carne", "esperadas": ["quirera-com-musculo"], "tipo": "direta"}
+{"pergunta": "rabo de boi com agrião", "esperadas": ["rabada-com-agriao"], "tipo": "direta"}
+{"pergunta": "repolho roxo refogado no vinho", "esperadas": ["repolho-roxo-refogado"], "tipo": "direta"}
+{"pergunta": "pizza com rúcula", "esperadas": ["pizza-de-rucula"], "tipo": "direta"}
+{"pergunta": "mingau feito com banana verde", "esperadas": ["mingau-de-banana-verde"], "tipo": "direta"}
+{"pergunta": "biscoito com castanha-do-pará", "esperadas": ["biscoitinho-de-castanha-do-para"], "tipo": "direta"}
+{"pergunta": "fígado com jiló", "esperadas": ["figado-com-jilo"], "tipo": "direta"}
+{"pergunta": "galinhada com pequi", "esperadas": ["galinhada-com-pequi"], "tipo": "direta"}
+{"pergunta": "rocambole de pinhão com carne moída", "esperadas": ["rocambole-de-pinhao"], "tipo": "direta"}
+{"pergunta": "arroz com pêssego seco", "esperadas": ["arroz-com-pessego"], "tipo": "direta"}
+{"pergunta": "doce de banana com queijo coalho e canela", "esperadas": ["cartola-com-banana-nanica"], "tipo": "direta"}
+{"pergunta": "umbu batido com leite", "esperadas": ["umbuzada"], "tipo": "direta"}
+{"pergunta": "sobremesa gelada de cajá", "esperadas": ["gelado-de-caja"], "tipo": "direta"}
+{"pergunta": "arroz com vinagreira e camarão seco do Maranhão", "esperadas": ["arroz-de-cuxa"], "tipo": "direta"}
+{"pergunta": "abóbora amassada com noz-moscada para acompanhar", "esperadas": ["quibebe-de-abobora"], "tipo": "direta"}
+{"pergunta": "musse de fruta com gelatina e leite em pó", "esperadas": ["musse-de-inga"], "tipo": "direta"}
+{"pergunta": "salada de feijão com molho de iogurte e mel", "esperadas": ["salada-de-feijao-de-corda"], "tipo": "direta"}
+{"pergunta": "empadão de frango com chuchu e palmito", "esperadas": ["empadao-goiano"], "tipo": "direta"}
+{"pergunta": "pão feito com aipim", "esperadas": ["pao-de-macaxeira"], "tipo": "parafrase"}
+{"pergunta": "sobremesa com mandioca e fruta-do-conde", "esperadas": ["doce-de-pinha-com-mandioca"], "tipo": "parafrase"}
+{"pergunta": "refogado de carne com cacto", "esperadas": ["refogado-de-carne-com-palma"], "tipo": "parafrase"}
+{"pergunta": "prato feito com caju ainda verde", "esperadas": ["frigideira-de-maturi"], "tipo": "parafrase"}
+{"pergunta": "escondidinho de carne-seca", "esperadas": ["escondidinho-de-abobora-com-charque"], "tipo": "parafrase"}
+{"pergunta": "farofa com palmito amargo de Goiás", "esperadas": ["farofa-de-gueroba"], "tipo": "parafrase"}
+{"pergunta": "versão paraibana do baião de dois", "esperadas": ["rubacao"], "tipo": "parafrase"}
+{"pergunta": "pastel cozido de origem polonesa recheado com batata e ricota", "esperadas": ["pierogui"], "tipo": "parafrase"}
+{"pergunta": "sopa portuguesa de couve com linguiça", "esperadas": ["caldo-verde"], "tipo": "parafrase"}
+{"pergunta": "folhas de repolho enroladas com carne e arroz por dentro", "esperadas": ["charuto"], "tipo": "parafrase"}
+{"pergunta": "bebida cremosa de abacate com leite", "esperadas": ["vitamina-de-abacate"], "tipo": "parafrase"}
+{"pergunta": "geleia de morango do jeito que fazem no Sul", "esperadas": ["chimia-de-morango-geleia"], "tipo": "parafrase"}
+{"pergunta": "bucho cozido com feijão-branco e linguiça", "esperadas": ["dobradinha"], "tipo": "parafrase"}
+{"pergunta": "bacalhau da Amazônia desfiado com farinha e banana", "esperadas": ["pirarucu-de-casaca"], "tipo": "parafrase"}
+{"pergunta": "carne cozida por horas na panela de barro, servida com farinha e banana", "esperadas": ["barreado"], "tipo": "parafrase"}
+{"pergunta": "café da manhã nordestino com goma de mandioca e geleia", "esperadas": ["tapioca-com-geleia-de-maracuja"], "tipo": "parafrase"}
+{"pergunta": "pão com farinha de um fruto do cerrado", "esperadas": ["pao-de-jatoba"], "tipo": "parafrase"}
+{"pergunta": "canjica de milho branco com coco e canela", "esperadas": ["mungunza"], "tipo": "parafrase"}
+{"pergunta": "pudim de fruta amazônica", "esperadas": ["pudim-de-bacuri", "pudim-de-tapioca-com-calda-de-biriba"], "tipo": "parafrase"}
+{"pergunta": "peixe ensopado no leite de coco, estilo nordestino", "esperadas": ["peixada-nordestina"], "tipo": "parafrase"}
+{"pergunta": "moqueca do Espírito Santo, sem dendê", "esperadas": ["moqueca-capixaba"], "tipo": "parafrase"}
+{"pergunta": "frango com uma planta de folha comestível típica de Minas", "esperadas": ["frango-com-ora-pro-nobis"], "tipo": "parafrase"}
+{"pergunta": "cuscuz salgado de São Paulo com camarão e palmito", "esperadas": ["cuscuz-paulista"], "tipo": "parafrase"}
+{"pergunta": "bolo de origem alemã com farofinha doce e banana", "esperadas": ["cuca-de-banana"], "tipo": "parafrase"}
+{"pergunta": "sopa gaúcha de carne com mandioca e repolho", "esperadas": ["sopa-farroupilha"], "tipo": "parafrase"}
+{"pergunta": "comida de tropeiro com feijão, couve e ovo", "esperadas": ["feijao-tropeiro"], "tipo": "parafrase"}
