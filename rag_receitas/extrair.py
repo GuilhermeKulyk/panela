@@ -5,7 +5,7 @@ a da esquerda tem o título e a foto; a da direita tem a tabela de ingredientes,
 a informação nutricional e o modo de preparo. A saída é data/receitas.jsonl,
 uma receita por linha.
 
-Uso: python -m panela extrair
+Uso: python -m rag_receitas extrair
 """
 
 from __future__ import annotations

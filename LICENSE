@@ -20,5 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Esta licença vale só para o código. Os dados em data/ vêm de um livro do
-Ministério da Saúde sob CC BY-NC-SA 4.0: veja a seção "Licenças" do README.
+This license covers the code only. The data in data/ and the study guide in docs/
+are adapted from a Brazilian Ministry of Health book under CC BY-NC-SA 4.0: see the
+"Licenses" section of the README.

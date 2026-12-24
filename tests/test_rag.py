@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from panela.avaliar import medir
-from panela.busca import Buscador, carregar_receitas, tokens
-from panela.resposta import formatar, montar_pedido
+from rag_receitas.avaliar import medir
+from rag_receitas.busca import Buscador, carregar_receitas, rrf, tokens
+from rag_receitas.resposta import formatar, montar_pedido
 
 
 @pytest.fixture(scope="module")
@@ -41,6 +41,16 @@ def test_tokens_tira_acento_plural_e_palavra_vazia():
 
 def test_bm25_acha_pelo_nome(receitas):
     assert Buscador(receitas).buscar("galinhada com pequi", "bm25", k=1)[0]["id"] == "galinhada-com-pequi"
+
+
+def test_bm25_nao_devolve_receita_sem_nenhuma_palavra_em_comum(receitas):
+    b = Buscador(receitas)
+    assert [receitas[i]["id"] for i in b.ranking_bm25("galinhada com pequi")] == ["galinhada-com-pequi"]
+    assert b.ranking_bm25("sushi") == []
+
+
+def test_rrf_soma_pontos_e_nao_premia_quem_ficou_de_fora():
+    assert rrf([[0, 1, 2, 3], [2]]) == [2, 0, 1, 3]
 
 
 def test_medir():

@@ -1,10 +1,10 @@
-"""Linha de comando do Panela.
+"""Linha de comando do RAG-Receitas.
 
-    python -m panela extrair                      # PDF -> data/receitas.jsonl
-    python -m panela indexar                      # embeddings -> data/indice.npz
-    python -m panela buscar "pergunta"            # só a busca, sem chave de API
-    python -m panela perguntar "pergunta"         # busca + resposta do Claude com citação
-    python -m panela avaliar                      # eval da busca (sem chave de API)
+    python -m rag_receitas extrair                      # PDF -> data/receitas.jsonl
+    python -m rag_receitas indexar                      # embeddings -> data/indice.npz
+    python -m rag_receitas buscar "pergunta"            # só a busca, sem chave de API
+    python -m rag_receitas perguntar "pergunta"         # busca + resposta do Claude com citação
+    python -m rag_receitas avaliar                      # eval da busca (sem chave de API)
 """
 
 import argparse
@@ -16,7 +16,7 @@ from .busca import METODOS
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # acentos no terminal do Windows
 
-    p = argparse.ArgumentParser(prog="panela", description="RAG de receitas regionais brasileiras")
+    p = argparse.ArgumentParser(prog="rag_receitas", description="RAG de receitas regionais brasileiras")
     sub = p.add_subparsers(dest="comando", required=True)
     sub.add_parser("extrair", help="extrai as receitas do PDF")
     sub.add_parser("indexar", help="gera os embeddings das receitas")

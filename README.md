@@ -1,17 +1,16 @@
-# Panela
+# RAG-Receitas
 
-RAG (busca + resposta com IA) sobre as 111 receitas do livro **Alimentos Regionais Brasileiros**
-(Ministério da Saúde, 2ª ed., 2015). Você pergunta "o que faço com mandioca?" e recebe uma resposta
-que cita a receita e a página do livro de onde tirou cada informação.
+Ask a cooking question, get an answer that cites the recipe and the page it came from. RAG
+(retrieval-augmented generation) over the 111 recipes in **Alimentos Regionais Brasileiros**, a
+486-page cookbook of Brazilian regional food published by the Ministry of Health (*receitas* is
+Portuguese for *recipes*).
 
-Projeto de portfólio, feito para ser pequeno de ler e barato de rodar:
-
-- **Busca roda local e de graça.** Embeddings na CPU com [fastembed](https://github.com/qdrant/fastembed) (ONNX), sem GPU, sem conta, sem banco vetorial.
-- **Só a resposta final usa API** (Claude), e cada afirmação vem com citação verificável.
-- **Avaliação com números.** A busca é medida com 46 perguntas de teste, sem gastar API.
+- **Search runs locally and costs nothing.** CPU embeddings with [fastembed](https://github.com/qdrant/fastembed) (ONNX): no GPU, no account, no vector database.
+- **Only the final answer calls an API** (Claude), with citations enabled so claims can be checked against the book.
+- **Design choices are measured.** Three retrieval methods and five chunking strategies, compared on the same 46 questions.
 
 ```text
-$ python -m panela buscar "o que faço com mandioca?"
+$ python -m rag_receitas buscar "o que faço com mandioca?"     # "what can I make with cassava?"
 1. Pão de macaxeira  (Região Nordeste, p. 190)
 2. Doce de pinha com mandioca  (Região Sudeste, p. 302)
 3. Monjica de pintado  (Região Centro-Oeste, p. 258)
@@ -19,132 +18,163 @@ $ python -m panela buscar "o que faço com mandioca?"
 5. Purê de maracujá  (Região Centro-Oeste, p. 231)
 ```
 
-## Como funciona
+(*Macaxeira* and *aipim* are regional names for *mandioca*, cassava.)
+
+The data, the questions and the code comments are in Portuguese, because the source book is. There
+is also a [study guide (PDF, in Portuguese)](docs/guia-de-estudo.pdf) that explains every step of
+the project from scratch.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    PDF[PDF do livro<br/>486 páginas] -->|extrair.py<br/>PyMuPDF, layout| J[receitas.jsonl<br/>111 receitas]
-    J -->|embeddinggemma-300m<br/>local, CPU| V[indice.npz<br/>vetores 768d]
-    J --> B[BM25<br/>palavras]
-    P([pergunta]) --> V & B
-    V -->|ranking| R{RRF<br/>fusão}
+    PDF[Cookbook PDF<br/>486 pages] -->|extrair.py<br/>PyMuPDF, layout| J[receitas.jsonl<br/>111 recipes]
+    J -->|embeddinggemma-300m<br/>local, CPU| V[indice.npz<br/>768-d vectors]
+    J --> B[BM25<br/>keywords]
+    P([question]) --> V & B
+    V -->|ranking| R{RRF<br/>fusion}
     B -->|ranking| R
-    R -->|top 5| C[Claude<br/>blocos search_result]
-    C --> A([resposta com citação<br/>receita + página])
+    R -->|top 5| C[Claude<br/>search_result blocks]
+    C --> A([answer with citations<br/>recipe + page])
 ```
 
-1. **Extração** (`panela/extrair.py`): o PDF tem uma receita a cada duas páginas (título numa,
-   tabela de ingredientes e modo de preparo na outra). O parser lê a posição de cada linha na página
-   para separar as colunas (ingrediente, peso, medida caseira), junta passos que quebram de linha e
-   descarta notas de rodapé pelo tamanho da fonte. Os títulos vêm do Apêndice D do livro, porque a
-   fonte decorativa das páginas de título não tem mapa de caracteres e sai ilegível no PDF.
-2. **Índice** (`panela/busca.py`): cada receita inteira é um documento (nenhuma passa de ~2 mil
-   caracteres, então não precisa picar em pedaços). Os vetores ficam numa matriz numpy: com 111
-   documentos, multiplicar matriz é instantâneo e um banco vetorial seria peso morto.
-3. **Busca**: três métodos para comparar. Vetorial (similaridade de cosseno), BM25 (palavras,
-   sem acento e sem plural) e híbrida, que junta os dois rankings com
+1. **Extraction** (`rag_receitas/extrair.py`). Each recipe spans two pages: a title page, then a
+   page with the ingredient table and the method. The parser uses the position of each line to
+   rebuild the columns (ingredient, weight, household measure), joins wrapped steps and drops
+   footnotes by font size. Titles come from an appendix, because the decorative font on the title
+   pages has no character map and extracts as garbage.
+2. **Index** (`rag_receitas/busca.py`). One recipe is one chunk. Vectors live in a numpy matrix:
+   with 111 documents, exact search is one matrix multiplication.
+3. **Search.** Vector (cosine similarity), BM25 (accents and simple plurals normalized) and hybrid,
+   which merges both rankings with
    [Reciprocal Rank Fusion](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf).
-4. **Resposta** (`panela/resposta.py`): as 5 receitas vão ao Claude como blocos
-   [`search_result`](https://platform.claude.com/docs/en/build-with-claude/search-results) com
-   citações ligadas. Cada parte da receita (ingredientes, preparo, rendimento) é um bloco citável, e
-   a resposta volta com `[n]` apontando para a receita e o link da página no PDF.
+4. **Answer** (`rag_receitas/resposta.py`). The top 5 recipes go to Claude as
+   [`search_result`](https://platform.claude.com/docs/en/build-with-claude/search-results) blocks
+   with citations enabled. Citations are rendered as `[n]` markers that link to the PDF page.
 
-## Avaliação da busca
+## Retrieval evaluation
 
-46 perguntas escritas à mão em `data/perguntas.jsonl`, cada uma com a receita certa:
-**diretas** usam palavras da receita ("galinhada com pequi"); **paráfrases** descrevem sem elas
-("pão feito com aipim" → Pão de macaxeira, "refogado de carne com cacto" → palma).
+46 questions in `data/perguntas.jsonl`, each labeled with the correct recipe. **Direct** questions
+reuse words from the recipe. **Paraphrases** describe it in other words, such as "beef stew with
+cactus" for a dish the book calls *palma*.
 
-| Método | Todas (n=46) recall@5 / MRR | Diretas (n=20) recall@5 / MRR | Paráfrases (n=26) recall@5 / MRR |
+| Method | All (n=46)<br>recall@5 / MRR | Direct (n=20)<br>recall@5 / MRR | Paraphrases (n=26)<br>recall@5 / MRR |
 |---|---|---|---|
-| Vetorial (embeddings) | 0.98 / 0.92 | 1.00 / 1.00 | 0.96 / 0.85 |
-| BM25 (palavras) | 0.93 / 0.82 | 1.00 / 1.00 | 0.88 / 0.68 |
-| Híbrida (RRF) | 0.98 / 0.89 | 1.00 / 1.00 | 0.96 / 0.81 |
+| Vector (embeddings) | 0.98 / 0.92 | 1.00 / 1.00 | 0.96 / 0.85 |
+| BM25 (keywords) | 0.93 / 0.82 | 1.00 / 1.00 | 0.88 / 0.68 |
+| Hybrid (RRF) | 0.98 / 0.90 | 1.00 / 1.00 | 0.96 / 0.83 |
 
-*recall@5: fração das receitas certas entre as 5 primeiras. MRR: média de 1/posição da primeira
-certa (1,00 = sempre em primeiro).*
+*recall@5: share of the correct recipes found in the top 5. MRR: mean of 1/rank of the first
+correct one (1.00 = always first).*
 
-O que os números dizem:
+- **Every method handles direct questions.** Paraphrases separate them: BM25 cannot know that
+  *aipim* and *macaxeira* are the same root.
+- **Hybrid did not beat plain vector search here.** It ranked the right recipe higher on 2
+  questions, lower on 3, and tied on 41. It stays the default as a hedge for proper names and rare
+  terms, which this test set does not prove.
+- **The one remaining miss is a knowledge gap.** "The Paraíba version of *baião de dois*" is
+  Rubacão, but the recipe text never says so.
 
-- **Pergunta com a palavra certa, qualquer método acerta.** A diferença está nas paráfrases: BM25
-  não sabe que aipim é mandioca nem que "de origem alemã" lembra cuca.
-- **A híbrida não ganhou da vetorial aqui.** O RRF dá o mesmo peso aos dois rankings, e quando o
-  BM25 erra ele puxa a receita certa um pouco para baixo. Com 46 perguntas, 0,92 contra 0,89 é
-  diferença de uma ou duas perguntas, não um veredito; a híbrida continua como padrão porque
-  protege contra nomes próprios e termos raros, onde embedding costuma escorregar.
-- **O erro que sobra é de conhecimento, não de busca:** "versão paraibana do baião de dois" é o
-  Rubacão, mas o texto da receita não diz isso em lugar nenhum.
+**Limits.** The test set is small, so one question can move the second decimal. The questions were
+written by an AI assistant with the recipe list in view, which makes them easier than real ones.
+Only retrieval is measured; answer quality is not evaluated yet.
 
-Para reproduzir: `python -m panela avaliar --detalhe` (mostra cada pergunta que errou).
+Reproduce with `python -m rag_receitas avaliar --detalhe`, which also lists every miss.
 
-## Como rodar
+## Chunking experiment
 
-Python 3.12+.
+Does splitting the recipes help? Same questions, five strategies. When a recipe becomes several
+chunks, its best chunk counts.
+
+| Chunking | Chunks | Vector<br>recall@5 / MRR | BM25<br>recall@5 / MRR | Hybrid<br>recall@5 / MRR |
+|---|---|---|---|---|
+| **Whole recipe (used here)** | 111 | 0.98 / 0.92 | 0.93 / 0.82 | 0.98 / 0.90 |
+| By section, no title | 338 | 0.89 / 0.82 | 0.79 / 0.70 | 0.83 / 0.79 |
+| By section, title in every chunk | 449 | 0.96 / 0.88 | 0.91 / 0.82 | 0.98 / 0.87 |
+| 300 characters, no title | 506 | 0.96 / 0.88 | 0.91 / 0.85 | 0.96 / 0.89 |
+| 300 characters, title in every chunk | 506 | 0.95 / 0.90 | 0.91 / 0.83 | 0.98 / 0.91 |
+
+Splitting by section without the title hurts most, because a bare "method" block no longer says
+which dish it belongs to. Whole recipes match the best alternative within noise and are the simplest
+option. The longest recipe is 775 tokens, well under the embedding model's 2,048-token limit.
+
+Reproduce with `python -m experimentos.cortes` (about 3 minutes on CPU, no API calls).
+
+## Getting started
+
+Requires Python 3.12+.
 
 ```bash
 python -m venv .venv
-.venv/Scripts/activate            # Linux/Mac: source .venv/bin/activate
+.venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m panela buscar "pão feito com aipim" -m bm25    # já funciona: sem modelo, sem chave
-python -m panela indexar                                 # baixa o modelo (1,2 GB, uma vez) e gera os vetores
-python -m panela buscar "o que faço com mandioca?"       # busca híbrida
-python -m panela avaliar                                 # tabela acima
-pytest                                                   # testes, sem rede e sem chave
+python -m rag_receitas buscar "pão feito com aipim" -m bm25   # search: works right away, no model, no key
+python -m rag_receitas indexar                                # index: downloads the model once (1.2 GB)
+python -m rag_receitas buscar "o que faço com mandioca?"      # hybrid search
+python -m rag_receitas avaliar                                # evaluate: the first table above
+pytest                                                        # no network, no key
 ```
 
-As receitas já estão extraídas em `data/receitas.jsonl`. Para refazer a extração a partir do PDF
-(baixado automaticamente, 31 MB): `python -m panela extrair`.
+The extracted recipes are already in `data/receitas.jsonl`. To rebuild them from the PDF (31 MB,
+downloaded automatically), run `python -m rag_receitas extrair`.
 
-Para a resposta com citação, precisa de credencial do Claude. **Estado atual:** esta parte está
-escrita e coberta por testes com resposta simulada, mas ainda não foi validada contra a API real.
+Cited answers need Claude credentials:
 
 ```bash
-ant auth login                  # ou defina ANTHROPIC_API_KEY
-python -m panela perguntar "o que faço com mandioca?"
+ant auth login                    # or set ANTHROPIC_API_KEY
+python -m rag_receitas perguntar "o que faço com mandioca?"   # ask
 ```
 
-O modelo padrão é `claude-opus-5-5` com esforço `low`; troque com `PANELA_MODELO` e
-`PANELA_ESFORCO`. A chamada usa `fallbacks: "default"`: se o modelo recusar a pergunta por
-política, a própria API tenta outro modelo na mesma chamada.
+> **Status:** the answer step is written and covered by tests with a mocked response, but it has not
+> been run against the live API yet.
 
-**Recursos:** a busca só por BM25 usa ~30 MB de RAM. Com embeddings, o processo chega a ~860 MB
-no pico e fica em ~580 MB; a primeira busca leva ~2 s para carregar o modelo, as seguintes ~20 ms.
+The default model is `claude-opus-5-5` at `low` effort; override with `RAG_MODELO` and
+`RAG_ESFORCO`. Requests set `fallbacks: "default"`, so if the model declines a question for safety
+reasons, the API can retry it on another model within the same call.
 
-## Problemas conhecidos nos dados
+**Footprint:** BM25 alone uses about 30 MB of RAM. With embeddings the process peaks at about 860 MB
+and settles near 580 MB. The first search takes about 2 s to load the model, later ones about 20 ms.
 
-O parser não "conserta" o livro; os erros da fonte ficam registrados:
+## Known issues in the source book
 
-- **Bolo de jenipapo (p. 225):** o modo de preparo impresso no livro é de um pão com queijo e
-  orégano, não do bolo da lista de ingredientes. A receita vai para o modelo com um aviso, e o
-  Claude é instruído a repassá-lo.
-- A introdução do livro fala em 110 receitas; o Apêndice D lista 111 e é o que vale aqui.
-- Pequenos erros de digitação do original foram mantidos (ex.: "150 g g" no tomate da p. 419).
-- O Rocambole de pinhão (p. 389) não informa rendimento.
+The parser does not silently fix the book:
 
-## Estrutura
+- **Bolo de jenipapo (p. 225):** the printed method belongs to a cheese and oregano bread, not to
+  the cake in the ingredient list. The recipe carries a warning, and Claude is instructed to pass
+  it on.
+- The introduction mentions 110 recipes. Appendix D lists 111, and all of them were extracted.
+- Typos are kept as printed (for example "150 g g" on p. 419).
+- Rocambole de pinhão (p. 389) has no yield.
+
+## Project layout
 
 ```text
-panela/
-  extrair.py    PDF -> data/receitas.jsonl
-  busca.py      embeddings, BM25, RRF
-  resposta.py   chamada ao Claude com search_result e citações
-  avaliar.py    recall@5 e MRR por método
-  __main__.py   linha de comando
+rag_receitas/
+  extrair.py       PDF -> data/receitas.jsonl
+  busca.py         embeddings, BM25, RRF
+  resposta.py      Claude call with search_result blocks and citations
+  avaliar.py       recall@5 and MRR per method
+  __main__.py      command line
+experimentos/
+  cortes.py        chunking experiment
 data/
-  receitas.jsonl   111 receitas (texto pronto para indexar + campos estruturados)
-  perguntas.jsonl  perguntas de teste com a resposta esperada
-tests/             testes sem rede
+  receitas.jsonl   111 recipes (indexable text + structured fields)
+  perguntas.jsonl  test questions with expected recipes
+docs/              study guide (PDF, its HTML source and build script)
+tests/             offline tests
 ```
 
-## Licenças
+Built with [Claude Code](https://claude.com/claude-code).
 
-- **Código:** MIT (arquivo `LICENSE`).
-- **Dados** (`data/receitas.jsonl` e o que for gerado a partir dele): adaptação de
-  *Alimentos Regionais Brasileiros*, 2ª ed., Ministério da Saúde, 2015,
-  [disponível no BVS](https://bvsms.saude.gov.br/bvs/publicacoes/alimentos_regionais_brasileiros_2ed.pdf),
-  licenciado sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR).
-  Os dados seguem na mesma licença: cite a fonte, **sem uso comercial**, e compartilhe derivados
-  pela mesma licença.
-- **Modelo de embeddings:** [google/embeddinggemma-300m](https://huggingface.co/google/embeddinggemma-300m),
-  baixado na hora de indexar (não vem no repositório), sob os termos de uso do Gemma.
+## Licenses
+
+- **Code:** MIT (see `LICENSE`).
+- **Data and study guide** (`data/receitas.jsonl`, `docs/guia-de-estudo.*` and anything derived from
+  the recipes): adapted from *Alimentos Regionais Brasileiros*, 2nd ed., Ministério da Saúde, 2015
+  ([PDF](https://bvsms.saude.gov.br/bvs/publicacoes/alimentos_regionais_brasileiros_2ed.pdf)),
+  under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Attribution required,
+  **no commercial use**, share alike.
+- **Embedding model:** [google/embeddinggemma-300m](https://huggingface.co/google/embeddinggemma-300m),
+  downloaded when you build the index and not included in this repository, under the Gemma terms of
+  use.

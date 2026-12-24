@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 .pytest_cache/
-# PDF original (31 MB): baixado por `python -m panela extrair`
+# PDF original (31 MB): baixado por `python -m rag_receitas extrair`
 data/bruto/
-# Gerado por `python -m panela indexar`
+# Gerado por `python -m rag_receitas indexar`
 data/indice.npz

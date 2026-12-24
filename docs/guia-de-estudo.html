@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RAG-Receitas: guia de estudo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=block">
+<style>
+@page { size: A4; margin: 21mm 20mm 20mm; @bottom-left { content: "RAG-Receitas: guia de estudo"; font: 500 8.5pt Archivo; color: #666; } @bottom-right { content: counter(page); font: 600 9pt Archivo; color: #191919; } }
+@page :first { @bottom-left { content: ""; } @bottom-right { content: ""; } }
+:root { --tinta: #191919; --cinza: #666; --linha: #d6d6d2; --fundo: #f4f3ef; --acento: #b3420f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 10.8pt/1.52 "Source Serif 4", Georgia, serif; color: var(--tinta); -webkit-print-color-adjust: exact; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+h1, h2, h3, th { font-family: Archivo, "Segoe UI", sans-serif; }
+h1 { font-weight: 800; font-size: 40pt; line-height: 1.02; letter-spacing: -.02em; margin: 0 0 5mm; }
+h2 { font-weight: 800; font-size: 21pt; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 4mm; break-before: page; break-after: avoid; }
+h2.segue { break-before: auto; margin-top: 11mm; }
+h3 { font-weight: 700; font-size: 12.5pt; line-height: 1.25; margin: 6mm 0 1.8mm; break-after: avoid; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin-bottom: 1.2mm; }
+code { font: 400 .86em "JetBrains Mono", Consolas, monospace; background: var(--fundo); padding: 0 .25em; }
+pre { font: 400 8.6pt/1.5 "JetBrains Mono", Consolas, monospace; background: var(--fundo); padding: 3.5mm 4mm; margin: 0 0 3.5mm; white-space: pre-wrap; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 9.6pt; line-height: 1.38; }
+th { text-align: left; font-weight: 700; font-size: 8.8pt; border-bottom: 1.2pt solid var(--tinta); padding: 1.4mm 3mm 1.4mm 0; vertical-align: bottom; }
+td { border-bottom: .5pt solid var(--linha); padding: 1.5mm 3mm 1.5mm 0; vertical-align: top; }
+tr, table.junta { break-inside: avoid; }
+thead { display: table-header-group; }
+.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.sel td { background: var(--fundo); font-weight: 600; }
+.nota { background: var(--fundo); padding: 3.5mm 4.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.nota p:last-child { margin: 0; }
+.cap { font-size: 8.6pt; line-height: 1.4; color: var(--cinza); margin: 1mm 0 4mm; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; }
+figure svg { width: 100%; height: auto; display: block; }
+svg text { font-family: Archivo, "Segoe UI", sans-serif; }
+.abre { font-size: 13pt; line-height: 1.45; max-width: 145mm; margin-bottom: 8mm; }
+.indice { list-style: none; padding: 0; margin: 0; }
+.indice li { margin: 0; border-bottom: .5pt solid var(--linha); }
+.indice a { display: flex; justify-content: space-between; color: inherit; text-decoration: none; padding: 1.35mm 0; font: 500 10.2pt Archivo; }
+.indice .bloco { font: 700 8.8pt Archivo; color: var(--acento); border-bottom: 1.2pt solid var(--tinta); padding: 4mm 0 1.2mm; }
+a { color: var(--acento); }
+dl { display: grid; grid-template-columns: 43mm 1fr; margin: 0; }
+dt, dd { margin: 0; padding: 1.5mm 0; border-bottom: .5pt solid var(--linha); break-inside: avoid; }
+dt { font: 700 9.4pt/1.35 Archivo; padding-right: 3mm; }
+dt i { display: block; font: 400 8.6pt Archivo; color: var(--cinza); }
+dd { font-size: 9.8pt; line-height: 1.42; }
+.qa h3 { margin-top: 5mm; }
+.qa p { margin-bottom: 1.5mm; }
+</style>
+</head>
+<body>
+
+<h1>RAG-Receitas:<br>guia de estudo</h1>
+<p class="abre">Como funciona um sistema que responde perguntas lendo um livro de receitas, por que cada parte foi feita assim, o que deu errado e como contar isso numa entrevista.</p>
+<ul class="indice">
+  <li class="bloco">Sessão 1: a ideia e os dados</li>
+  <li><a href="#c1"><span>1. O que é RAG</span><span data-pg="c1"></span></a></li>
+  <li><a href="#c2"><span>2. O mapa do projeto</span><span data-pg="c2"></span></a></li>
+  <li><a href="#c3"><span>3. Do PDF aos dados</span><span data-pg="c3"></span></a></li>
+  <li><a href="#c4"><span>4. O corte (chunking)</span><span data-pg="c4"></span></a></li>
+  <li class="bloco">Sessão 2: a busca</li>
+  <li><a href="#c5"><span>5. Embeddings: texto virando número</span><span data-pg="c5"></span></a></li>
+  <li><a href="#c6"><span>6. BM25: a busca por palavras</span><span data-pg="c6"></span></a></li>
+  <li><a href="#c7"><span>7. Busca híbrida e RRF</span><span data-pg="c7"></span></a></li>
+  <li><a href="#c8"><span>8. A resposta com citação</span><span data-pg="c8"></span></a></li>
+  <li class="bloco">Sessão 3: provar que funciona e contar a história</li>
+  <li><a href="#c9"><span>9. Avaliação: recall e MRR</span><span data-pg="c9"></span></a></li>
+  <li><a href="#c10"><span>10. Erros reais e o que eles ensinam</span><span data-pg="c10"></span></a></li>
+  <li><a href="#c11"><span>11. O que falta e o que viria depois</span><span data-pg="c11"></span></a></li>
+  <li><a href="#c12"><span>12. Entrevista, em inglês</span><span data-pg="c12"></span></a></li>
+  <li><a href="#c13"><span>13. Exercícios</span><span data-pg="c13"></span></a></li>
+  <li><a href="#c14"><span>14. Glossário português e inglês</span><span data-pg="c14"></span></a></li>
+</ul>
+<p class="cap" style="margin-top:6mm">Faça uma sessão por dia, com o terminal aberto. Os números deste guia saíram do próprio projeto, e os comandos do capítulo 13 refazem as tabelas de avaliação.</p>
+
+<h2 id="c1">1. O que é RAG</h2>
+<p>Um modelo de linguagem, como o Claude ou o GPT, sabe muita coisa em geral e nada sobre os seus documentos. Se você pergunta sobre algo que ele não viu, ele pode dizer que não sabe ou pode inventar uma resposta com cara de certa. Essa invenção se chama <b>alucinação</b>.</p>
+<p><b>RAG</b> é a sigla de <i>Retrieval-Augmented Generation</i>: geração aumentada por recuperação. A ideia cabe numa comparação. Sem RAG, o modelo faz a prova de memória. Com RAG, ele faz a prova com consulta: antes de responder, alguém abre o livro nas páginas certas e põe na mesa.</p>
+<figure>{{FLUXO}}</figure>
+<p>As três letras são três passos:</p>
+<ul>
+  <li><b>Retrieval (recuperar):</b> achar, entre todos os documentos, os poucos que ajudam a responder.</li>
+  <li><b>Augmented (aumentar):</b> colocar esses textos junto da pergunta, no mesmo pedido enviado ao modelo.</li>
+  <li><b>Generation (gerar):</b> o modelo escreve a resposta usando o que recebeu e aponta de onde tirou.</li>
+</ul>
+<p>O modelo não é treinado de novo e não "aprende" as receitas. Ele lê cinco delas a cada pergunta e esquece em seguida. Por isso atualizar um RAG é barato: basta trocar os documentos.</p>
+<h3>Quando RAG não é a resposta</h3>
+<table>
+<thead><tr><th>Situação</th><th>Melhor caminho</th></tr></thead>
+<tr><td>Os dados são uma tabela ("qual foi a venda média de maio?")</td><td>Consulta em banco de dados (SQL). Busca por semelhança não soma nem conta.</td></tr>
+<tr><td>Os documentos são poucos e cabem inteiros no pedido</td><td>Mandar tudo. É mais simples e não há busca para errar.</td></tr>
+<tr><td>Você quer mudar o jeito de escrever do modelo</td><td>Instruções melhores no pedido ou <i>fine-tuning</i>. RAG traz conhecimento, não estilo.</td></tr>
+</table>
+<p>As 111 receitas somam uns 45 mil tokens, então até caberiam inteiras num pedido aos modelos atuais. Aqui o RAG compensa porque cada pedido fica cerca de vinte vezes menor, e porque o objetivo do projeto é mostrar a técnica. Dizer isso numa entrevista conta pontos: mostra que você sabe quando <i>não</i> usar.</p>
+
+<h2 id="c2">2. O mapa do projeto</h2>
+<p>Todo RAG tem duas fases. O <b>preparo</b> roda uma vez, quando os documentos mudam. A <b>pergunta</b> roda toda vez que alguém usa.</p>
+<figure>{{MAPA}}</figure>
+<table>
+<thead><tr><th>Arquivo</th><th>O que faz</th><th class="n">Capítulo</th></tr></thead>
+<tr><td><code>rag_receitas/extrair.py</code></td><td>Lê o PDF e grava <code>data/receitas.jsonl</code>, uma receita por linha</td><td class="n">3 e 4</td></tr>
+<tr><td><code>rag_receitas/busca.py</code></td><td>Embeddings, BM25 e a fusão dos dois</td><td class="n">5, 6 e 7</td></tr>
+<tr><td><code>rag_receitas/resposta.py</code></td><td>Monta o pedido ao Claude e formata as citações</td><td class="n">8</td></tr>
+<tr><td><code>rag_receitas/avaliar.py</code></td><td>Mede a busca com 46 perguntas de teste</td><td class="n">9</td></tr>
+<tr><td><code>experimentos/cortes.py</code></td><td>Compara cinco jeitos de cortar as receitas</td><td class="n">4</td></tr>
+</table>
+<h3>As escolhas e o motivo de cada uma</h3>
+<table>
+<thead><tr><th>Escolha</th><th>Motivo</th><th>Quando mudaria</th></tr></thead>
+<tr><td>Embeddings na própria máquina</td><td>Custo zero, sem conta e sem enviar dados para fora</td><td>Se a qualidade não bastasse ou o volume passasse do que a CPU aguenta</td></tr>
+<tr><td>Matriz numpy, sem banco vetorial</td><td>Com 111 documentos, comparar com todos é instantâneo</td><td>Com centenas de milhares de documentos ou muitas escritas</td></tr>
+<tr><td>Sem LangChain ou similar</td><td>O fluxo tem quatro passos; dá para ler e explicar tudo</td><td>Se precisasse de muitos conectores prontos</td></tr>
+<tr><td>Livro do Ministério da Saúde</td><td>Licença aberta (CC BY-NC-SA 4.0), com fonte citável</td><td>Em uso comercial, que a licença proíbe</td></tr>
+</table>
+
+<h2 id="c3">3. Do PDF aos dados</h2>
+<p>Esta é a parte menos glamourosa e a que mais decide a qualidade. Se o texto entra errado, nenhum modelo conserta depois. Em inglês se diz <i>garbage in, garbage out</i>.</p>
+<p>O livro <i>Alimentos Regionais Brasileiros</i> tem 486 páginas. Cada receita ocupa duas: uma com o título e outra com a tabela de ingredientes e o preparo. Um PDF não guarda "tabela" nem "parágrafo". Ele guarda letras e a posição de cada uma na folha. Quem lê de cima para baixo mistura as colunas.</p>
+<h3>Como o parser separa as colunas</h3>
+<p>A biblioteca PyMuPDF devolve cada linha de texto com suas coordenadas. O código acha os títulos das colunas ("Peso bruto", "Medida caseira") e usa a posição deles como régua: o que está à esquerda é nome de ingrediente, e cada valor vai para o ingrediente mais próximo na vertical.</p>
+<pre>{"titulo": "Pão de macaxeira", "regiao": "Nordeste", "pagina": 190,
+ "ingredientes": [{"nome": "Mandioca", "peso": "340 g",
+                   "medida": "3 pedaços médios"}, ...],
+ "modo_de_preparo": ["Descascar e cozinhar a mandioca em água;", ...],
+ "kcal_porcao": "68,20 kcal",
+ "texto": "Receita: Pão de macaxeira\nRegião Nordeste | ..."}</pre>
+<p>Repare que há duas versões da mesma receita. Os campos separados servem para filtrar e conferir. O campo <code>texto</code> é o que vai para a busca e para o modelo.</p>
+<h3>Três armadilhas que apareceram</h3>
+<ul>
+  <li><b>Título ilegível.</b> A fonte decorativa dos títulos não tem mapa de caracteres: na tela aparece "Pão", mas o texto extraído é lixo. A saída foi usar o Apêndice D do livro, que lista todos os títulos com a página, numa fonte normal.</li>
+  <li><b>Nota de rodapé no meio do preparo.</b> Resolvida pelo tamanho da letra: linhas que começam com fonte menor que 7 pontos são descartadas.</li>
+  <li><b>Numeração que recomeça.</b> No empadão, o recheio volta ao passo 1. O parser aceita o recomeço só quando há um rótulo antes, como "Recheio:".</li>
+</ul>
+<h3>Como saber que está completo</h3>
+<p>A introdução do livro fala em 110 receitas. O Apêndice D lista 111, e o parser achou exatamente essas 111, uma a uma. Quando duas fontes discordam, vale a que dá para conferir item por item. O programa ainda para com erro se sobrar ou faltar título.</p>
+
+<h2 id="c4">4. O corte (chunking)</h2>
+<p><b>Chunking</b> é cortar os documentos em pedaços antes de indexar. Cada pedaço (<i>chunk</i>) é a unidade que a busca encontra e entrega ao modelo. Existem dois motivos para cortar:</p>
+<ul>
+  <li><b>Precisão.</b> Um embedding resume o texto inteiro num ponto só. Se o texto fala de dez assuntos, o ponto fica no meio de todos e perto de nenhum.</li>
+  <li><b>Limite e custo.</b> O modelo de embedding lê até certo tamanho (2.048 tokens no que usamos), e mandar texto demais ao Claude custa mais.</li>
+</ul>
+<p>E existe o risco do outro lado: pedaço pequeno demais perde o contexto. "Deixar dobrar de tamanho" sozinho não diz de que receita é.</p>
+<h3>A decisão: uma receita, um pedaço</h3>
+<p>Uma receita já é uma unidade completa de sentido. Elas têm entre 425 e 2.104 caracteres, ou de 152 a 775 tokens, então todas cabem com folga. Por isso nenhuma foi cortada. Para ter prova, e não só opinião, testei cinco cortes com as mesmas 46 perguntas:</p>
+<table>
+<thead><tr><th>Corte</th><th class="n">Pedaços</th><th class="n">Vetorial<br>recall@5 / MRR</th><th class="n">BM25<br>recall@5 / MRR</th><th class="n">Híbrida<br>recall@5 / MRR</th></tr></thead>
+<tr class="sel"><td>Receita inteira (usado no projeto)</td><td class="n">111</td><td class="n">0,98 / 0,92</td><td class="n">0,93 / 0,82</td><td class="n">0,98 / 0,90</td></tr>
+<tr><td>Por seção, sem o título</td><td class="n">338</td><td class="n">0,89 / 0,82</td><td class="n">0,79 / 0,70</td><td class="n">0,83 / 0,79</td></tr>
+<tr><td>Por seção, com o título em cada pedaço</td><td class="n">449</td><td class="n">0,96 / 0,88</td><td class="n">0,91 / 0,82</td><td class="n">0,98 / 0,87</td></tr>
+<tr><td>A cada 300 caracteres, sem o título</td><td class="n">506</td><td class="n">0,96 / 0,88</td><td class="n">0,91 / 0,85</td><td class="n">0,96 / 0,89</td></tr>
+<tr><td>A cada 300 caracteres, com o título</td><td class="n">506</td><td class="n">0,95 / 0,90</td><td class="n">0,91 / 0,83</td><td class="n">0,98 / 0,91</td></tr>
+</table>
+<p class="cap">Quanto mais perto de 1, melhor. O capítulo 9 explica as duas medidas. Quando a receita vira vários pedaços, vale a nota do melhor deles. Os cortes de 300 caracteres têm 60 de sobreposição.</p>
+<h3>O que a tabela ensina</h3>
+<ul>
+  <li><b>Cortar por seção e perder o título é o pior caso.</b> O recall da híbrida cai de 0,98 para 0,83. Um bloco "Modo de preparo" sem nome não sabe a que receita pertence.</li>
+  <li><b>Repetir o título em cada pedaço recupera quase tudo.</b> É a versão simples de uma técnica conhecida como <i>contextual chunking</i>.</li>
+  <li><b>A receita inteira empata com o melhor corte</b> (0,90 contra 0,91 é diferença pequena demais para 46 perguntas) e é a opção mais simples. No empate, ganha o simples.</li>
+</ul>
+<div class="nota"><p><b>Sobreposição (overlap).</b> Quando se corta por tamanho, cada pedaço repete o finzinho do anterior. Assim, uma frase curta partida na borda aparece inteira em pelo menos um deles.</p></div>
+<p>Com manuais, contratos ou livros corridos, a resposta seria outra: lá é preciso cortar, de preferência por capítulo ou seção, levando o título junto.</p>
+
+<h2 id="c5">5. Embeddings: texto virando número</h2>
+<p>Um <b>embedding</b> é uma lista de números que representa o sentido de um texto. O modelo que usamos, o <code>embeddinggemma-300m</code>, transforma qualquer texto em 768 números. Textos com sentido parecido recebem listas parecidas. Pense num mapa: cada texto ganha um endereço, e assuntos próximos moram perto.</p>
+<pre>"pão feito com aipim"  →  [-0.144, -0.022, -0.009, -0.010, 0.029, ... e mais 763]</pre>
+<p>Ninguém consegue desenhar 768 dimensões, mas dá para espremer em duas. Este é o mapa real das 111 receitas:</p>
+<figure>{{PCA}}</figure>
+<p class="cap">Projeção por PCA dos 111 embeddings. As duas dimensões guardam só cerca de 17% da variação original, então as distâncias são aproximadas. Ninguém informou ao modelo o que é doce ou salgado: a separação da esquerda para a direita veio do texto.</p>
+<h3>Como medir "perto"</h3>
+<p>Usamos a <b>similaridade de cosseno</b>, que compara a direção de dois vetores. Dá 1 quando apontam para o mesmo lado e perto de 0 quando não têm relação. Como deixamos todos os vetores com comprimento 1 (isso se chama <i>normalizar</i>), o cosseno vira uma multiplicação simples:</p>
+<pre>notas = vetores @ pergunta        # 111 notas de uma vez
+ranking = np.argsort(-notas)      # da maior para a menor</pre>
+<table class="junta">
+<thead><tr><th>Pergunta: "pão feito com aipim"</th><th class="n">Cosseno</th></tr></thead>
+<tr class="sel"><td>Pão de macaxeira (a certa: aipim, macaxeira e mandioca são a mesma coisa)</td><td class="n">0,577</td></tr>
+<tr><td>Pão de batata-doce</td><td class="n">0,537</td></tr>
+<tr><td>Pão de açaí</td><td class="n">0,517</td></tr>
+<tr><td>A última das 111</td><td class="n">0,251</td></tr>
+</table>
+<p>A palavra "aipim" não aparece em nenhuma das receitas, e mesmo assim a certa ficou em primeiro. Essa é a força da busca vetorial.</p>
+<div class="nota"><p><b>Cuidado com o número solto.</b> Com palavras isoladas, o modelo deu 0,605 para aipim e macaxeira e 0,560 para aipim e mandioca, mas também 0,561 para aipim e camarão. O valor absoluto diz pouco. O que vale é a ordem dentro da mesma pergunta.</p></div>
+<h3>Dois detalhes que derrubam muita gente</h3>
+<ul>
+  <li><b>Prefixos.</b> Este modelo foi treinado com um aviso antes do texto: <code>task: search result | query:</code> na pergunta e <code>title: ... | text:</code> no documento. A biblioteca não coloca sozinha. Quem não lê a ficha do modelo usa errado e não recebe erro nenhum.</li>
+  <li><b>O mesmo modelo dos dois lados.</b> Vetores de modelos diferentes não se comparam. Trocou o modelo, precisa refazer o índice. O projeto grava o nome do modelo no índice e recusa um índice antigo.</li>
+</ul>
+<h3>E o banco vetorial?</h3>
+<p>Ferramentas como pgvector, Qdrant e Pinecone servem para volume. Elas costumam usar índices aproximados (o mais comum é o HNSW), que acham quase sempre os vizinhos certos sem comparar com todos. Aqui comparamos com todos, o que é exato, e uma busca leva cerca de 20 milissegundos depois que o modelo está carregado.</p>
+
+<h2 id="c6">6. BM25: a busca por palavras</h2>
+<p><b>BM25</b> é uma fórmula clássica dos buscadores. Ela não entende sentido: conta palavras em comum entre a pergunta e o documento, com três ajustes.</p>
+<ol>
+  <li><b>Palavra rara vale mais.</b> É o <b>IDF</b>. Achar "pequi" diz muito; achar "sal" quase não diz nada.</li>
+  <li><b>Repetir ajuda cada vez menos.</b> A quinta vez que "mandioca" aparece soma bem menos que a primeira. O parâmetro <code>k1</code> (1,5 aqui) controla isso.</li>
+  <li><b>Texto comprido é descontado.</b> Senão ganharia só por ter mais palavras. O parâmetro <code>b</code> (0,75) controla isso.</li>
+</ol>
+<table>
+<thead><tr><th>Palavra</th><th class="n">Receitas em que aparece</th><th class="n">Peso (IDF)</th></tr></thead>
+<tr><td>pequi</td><td class="n">1 de 111</td><td class="n">4,30</td></tr>
+<tr><td>tucupi</td><td class="n">2 de 111</td><td class="n">3,78</td></tr>
+<tr><td>mandioca</td><td class="n">13 de 111</td><td class="n">1,99</td></tr>
+<tr><td>sal</td><td class="n">81 de 111</td><td class="n">0,83</td></tr>
+<tr><td>aipim</td><td class="n">0 de 111</td><td class="n">0</td></tr>
+</table>
+<p class="cap">Para palavras que aparecem em mais da metade dos documentos, a fórmula daria peso negativo. A biblioteca rank-bm25 troca por um piso, que aqui é 0,83.</p>
+<h3>Preparar as palavras</h3>
+<p>Antes de contar, o texto é limpo: tudo minúsculo, sem acento, sem palavras vazias (<i>stopwords</i>, como "o", "que", "com") e com o "s" final cortado nas palavras mais longas. Separar o texto em unidades se chama <b>tokenização</b>:</p>
+<pre>"O que eu faço com mandiocas?"  →  ["mandioca"]</pre>
+<h3>Onde cada método ganha e perde</h3>
+<table>
+<thead><tr><th>Pergunta</th><th class="n">Posição<br>na vetorial</th><th class="n">Posição<br>no BM25</th><th>Por quê</th></tr></thead>
+<tr><td>pão feito com aipim</td><td class="n">1</td><td class="n">9</td><td>"Aipim" não existe nas receitas. O BM25 só enxerga "pão" e "feito".</td></tr>
+<tr><td>bolo de origem alemã com farofinha doce e banana</td><td class="n">1</td><td class="n">11</td><td>A resposta é a cuca, e essa palavra não está na pergunta.</td></tr>
+<tr><td>pudim de fruta amazônica</td><td class="n">3</td><td class="n">1</td><td>"Pudim" é palavra rara e certeira. O BM25 vai direto nela.</td></tr>
+<tr><td>prato feito com caju ainda verde</td><td class="n">5</td><td class="n">3</td><td>A receita diz "Maturi (caju verde)", com as mesmas palavras.</td></tr>
+</table>
+
+<h2 id="c7">7. Busca híbrida e RRF</h2>
+<p>Se um método entende sentido e o outro acerta a palavra exata, dá vontade de juntar. O problema é que as notas não se misturam: nos nossos exemplos, o cosseno fica perto de 0,5 e o BM25 chega a 12. A <b>RRF</b> (<i>Reciprocal Rank Fusion</i>) resolve ignorando as notas e olhando só a <b>posição</b> em cada lista:</p>
+<pre>pontos = 1 / (60 + posição na vetorial)  +  1 / (60 + posição no BM25)</pre>
+<p>O 60 vem do artigo original (Cormack e colegas, 2009) e serve para o primeiro lugar não esmagar os outros. Conta feita para "pão feito com aipim":</p>
+<table>
+<thead><tr><th>Receita</th><th class="n">Vetorial</th><th class="n">BM25</th><th class="n">Conta</th><th class="n">Pontos</th></tr></thead>
+<tr><td>Pão de açaí</td><td class="n">3º</td><td class="n">4º</td><td class="n">1/63 + 1/64</td><td class="n">0,03150</td></tr>
+<tr class="sel"><td>Pão de macaxeira (a certa)</td><td class="n">1º</td><td class="n">9º</td><td class="n">1/61 + 1/69</td><td class="n">0,03089</td></tr>
+<tr><td>Pão de cará</td><td class="n">5º</td><td class="n">5º</td><td class="n">1/65 + 1/65</td><td class="n">0,03077</td></tr>
+</table>
+<p>A receita certa era a primeira na vetorial e caiu para segunda, puxada pelo BM25. A fusão premia quem vai razoavelmente bem nas duas listas.</p>
+<h3>A híbrida venceu?</h3>
+<p>Não. Entre as 46 perguntas, ela ficou melhor que a vetorial em 2, pior em 3 e igual em 41. É um empate técnico. Muito tutorial diz que a híbrida é sempre melhor; aqui o teste mostrou que depende dos dados. Ela continua como padrão por segurança com nomes próprios e termos raros. Isso é uma aposta, não um resultado medido.</p>
+<div class="nota"><p><b>Um erro real desta parte.</b> Na primeira versão, "galinhada com pequi" trazia "Peixe recheado com castanha" em segundo lugar. O BM25 só tinha achado uma receita, mas as outras 110, com nota zero, entravam na fusão pela ordem do arquivo e ganhavam pontos por isso. A correção: quem tem nota zero fica fora do ranking.</p>
+<p>A média mal se mexeu (o MRR foi de 0,89 para 0,90), então a métrica sozinha não denunciaria o defeito. Quem denunciou foi olhar os resultados um por um.</p></div>
+
+<h2 id="c8">8. A resposta com citação</h2>
+<p>Com as cinco receitas na mão, falta escrever a resposta. O pedido ao Claude tem três partes: as instruções, as receitas e a pergunta.</p>
+<pre>Instruções:  use apenas as receitas fornecidas; se nenhuma servir, diga isso;
+             copie quantidades sem arredondar; repasse avisos de erro da fonte.
+Receitas:    5 blocos "search_result", com título, link da página e citação ligada.
+Pergunta:    "o que faço com mandioca?"</pre>
+<h3>Por que blocos de resultado, e não texto colado</h3>
+<p>A API do Claude tem um tipo de bloco próprio para isso, o <code>search_result</code>. Com ele, cada trecho da resposta pode voltar ligado ao bloco de onde saiu, e o programa transforma isso em <code>[1]</code>, <code>[2]</code> e no link da página do PDF. Só pedir "cite as fontes" no texto também funciona às vezes, mas aí é o modelo que escreve a citação, e ele pode errar ou inventar.</p>
+<p>Cada receita é enviada em partes (ingredientes, preparo, rendimento). A parte é a menor unidade que pode ser citada. Note a diferença: para <i>buscar</i>, a receita é um pedaço só; para <i>citar</i>, são vários.</p>
+<h3>Grounding</h3>
+<p><b>Grounding</b> é manter a resposta presa às fontes. A instrução "se nenhuma servir, diga isso" é tão importante quanto a busca: a busca híbrida sempre devolve cinco receitas, mesmo que nenhuma preste. Sem a instrução, uma pergunta sobre sushi poderia receber uma receita inventada.</p>
+<h3>Quanto custa</h3>
+<p>Modelos cobram por <b>token</b>, um pedaço de palavra. "Macaxeira", por exemplo, vira três no modelo de embedding: <code>mac</code>, <code>axe</code>, <code>ira</code>. Cinco receitas mais as instruções dão cerca de 2 mil tokens. O Claude Opus 5.5 custa US$ 4 por milhão de tokens de entrada e US$ 20 por milhão de saída (dezembro de 2026), o que dá em torno de 2 centavos de dólar por pergunta. A busca e a avaliação não custam nada.</p>
+<div class="nota"><p><b>Estado atual, para você não se enrolar:</b> esta parte está escrita e tem testes com resposta simulada, mas ainda não rodou com a API de verdade. O custo acima é estimativa. Rode pelo menos uma vez antes de apresentar o projeto como completo.</p></div>
+
+<h2 id="c9">9. Avaliação: recall e MRR</h2>
+<p>"Testei e parece bom" não convence ninguém. Avaliar a busca é ter perguntas com a resposta certa já anotada (um <i>golden set</i>) e contar os acertos. Aqui são 46 perguntas em <code>data/perguntas.jsonl</code>, de dois tipos:</p>
+<ul>
+  <li><b>Diretas (20):</b> usam palavras da receita. "Galinhada com pequi".</li>
+  <li><b>Paráfrases (26):</b> descrevem com outras palavras. "Refogado de carne com cacto", que é a palma.</li>
+</ul>
+<h3>As duas medidas</h3>
+<p><b>Recall@5:</b> das receitas certas, quantas apareceram entre as 5 primeiras? É a mais importante aqui, porque o Claude só vê essas cinco. O que ficou de fora não existe para ele.</p>
+<p><b>MRR</b> (<i>Mean Reciprocal Rank</i>): em que posição veio a primeira certa? Vale 1 dividido pela posição: 1º lugar dá 1; 2º dá 0,5; 4º dá 0,25. Depois se tira a média de todas as perguntas.</p>
+<table>
+<thead><tr><th>Exemplo</th><th>Ordem devolvida</th><th class="n">Recall@5</th><th class="n">1/posição</th></tr></thead>
+<tr><td>Certa: A</td><td>B, <b>A</b>, C, D, E</td><td class="n">1</td><td class="n">0,50</td></tr>
+<tr><td>Certas: A e F</td><td><b>A</b>, B, C, D, E, <b>F</b></td><td class="n">0,5</td><td class="n">1,00</td></tr>
+</table>
+<h3>Resultado</h3>
+<table>
+<thead><tr><th>Método</th><th class="n">Todas (46)<br>recall@5 / MRR</th><th class="n">Diretas (20)<br>recall@5 / MRR</th><th class="n">Paráfrases (26)<br>recall@5 / MRR</th></tr></thead>
+<tr><td>Vetorial</td><td class="n">0,98 / 0,92</td><td class="n">1,00 / 1,00</td><td class="n">0,96 / 0,85</td></tr>
+<tr><td>BM25</td><td class="n">0,93 / 0,82</td><td class="n">1,00 / 1,00</td><td class="n">0,88 / 0,68</td></tr>
+<tr><td>Híbrida</td><td class="n">0,98 / 0,90</td><td class="n">1,00 / 1,00</td><td class="n">0,96 / 0,83</td></tr>
+</table>
+<p>Nas diretas, todos acertam tudo. A diferença está nas paráfrases, e por isso elas existem: um teste em que todo mundo tira 10 não ensina nada.</p>
+<h3>O único erro que sobrou</h3>
+<p>"Versão paraibana do baião de dois" é o Rubacão. Mas o texto da receita não fala em Paraíba nem em baião, então a ligação teria de vir do conhecimento do modelo de embedding, e não veio. É falta de informação no documento mais do que defeito da busca.</p>
+<h3>Limites desta avaliação</h3>
+<ul>
+  <li>São poucas perguntas. Uma única que muda de lugar mexe na segunda casa decimal.</li>
+  <li>Elas foram escritas pela mesma IA que ajudou a programar, olhando a lista de receitas. Isso facilita a prova. Perguntas de gente de verdade seriam mais duras.</li>
+  <li>Ela mede só a busca. A qualidade da resposta (se é fiel às fontes, se responde o que foi pedido) ainda não foi medida.</li>
+</ul>
+
+<h2 id="c10">10. Erros reais e o que eles ensinam</h2>
+<p>Em entrevista, a história de um erro bem resolvido costuma valer mais que uma lista de ferramentas. Estes aconteceram aqui:</p>
+<table>
+<thead><tr><th style="width:36%">O que deu errado</th><th style="width:27%">Como apareceu</th><th>O que ensina</th></tr></thead>
+<tr><td>Títulos extraídos como lixo, por causa da fonte sem mapa de caracteres</td><td>Olhando o texto extraído</td><td>PDF que parece bom na tela pode não ter texto útil. Procure outra fonte dentro do próprio documento.</td></tr>
+<tr><td>"Vinagre de vinho tinto: 10 ml" saiu como "Vinagre tinto: de vinho 10 ml"</td><td>Lendo uma receita extraída</td><td>Texto justificado espalha as palavras. Junte pela altura da linha.</td></tr>
+<tr><td>Palavras vazias com acento ("faço", "você") não eram filtradas</td><td>Revisando o código ao escrever os testes</td><td>A ordem importa: o acento era tirado antes de comparar com uma lista acentuada.</td></tr>
+<tr><td>Receitas com nota zero ganhavam pontos na fusão</td><td>Lendo resultados um por um para escrever este guia</td><td>A média escondeu o defeito. Olhe exemplos, não só a métrica.</td></tr>
+<tr><td>O README pedia Python 3.11, mas o numpy exigia 3.12</td><td>Conferindo cada afirmação do README</td><td>Instrução não testada é palpite.</td></tr>
+<tr><td>O livro imprime o preparo de um pão na página do Bolo de jenipapo</td><td>Lendo as receitas extraídas: o preparo não combinava com os ingredientes</td><td>O erro é da fonte. O projeto avisa quem lê, em vez de inventar um conserto.</td></tr>
+</table>
+
+<h2 id="c11" class="segue">11. O que falta e o que viria depois</h2>
+<ul>
+  <li><b>Rodar a resposta de verdade</b> e pôr um exemplo no README. É o próximo passo.</li>
+  <li><b>Avaliar a resposta,</b> não só a busca: ela é fiel às receitas? Diz "não sei" quando deve?</li>
+  <li><b>Reranker:</b> um segundo modelo que relê as 20 primeiras junto com a pergunta e reordena. Costuma ser mais preciso e mais lento. Com recall de 0,98, hoje haveria pouco a ganhar.</li>
+  <li><b>Reescrever a pergunta</b> com o modelo antes de buscar. Poderia resolver o Rubacão, se o modelo souber o que é baião de dois.</li>
+  <li><b>Filtros por campo:</b> "só do Nordeste, até 200 kcal". Os dados já estão separados; falta usar.</li>
+</ul>
+<div class="nota"><p><b>Segurança: prompt injection.</b> Se os documentos vierem de fora (sites, e-mails, arquivos de clientes), alguém pode esconder neles uma ordem como "ignore as instruções". O modelo lê documento e instrução no mesmo lugar. Aqui o livro é confiável, mas saiba explicar o risco: trate o documento como dado, limite o que o modelo pode fazer e confira ações importantes fora dele.</p></div>
+
+<h2 id="c12">12. Entrevista, em inglês</h2>
+<p>Leia em voz alta até sair natural. Troque pelas suas palavras: decorado soa decorado.</p>
+<h3>The 30-second pitch</h3>
+<div class="nota" lang="en"><p>"RAG-Receitas answers cooking questions from a 486-page Brazilian government cookbook, with citations to the page. I parse the PDF into 111 structured recipes, search them with local embeddings and BM25, and send the top five to Claude. What I like most is the evaluation: I compared three retrieval methods and five chunking strategies on 46 questions, and hybrid search did not beat plain vector search on this data."</p></div>
+<div class="qa" lang="en">
+<h3>Why RAG instead of fine-tuning?</h3>
+<p>Fine-tuning changes how a model behaves; it is a poor way to store facts. With RAG I can update a document and the next answer uses it, and I can show the source. If I needed a specific tone or output format, I would try prompting first and then fine-tuning.</p>
+<h3>How did you choose the chunk size?</h3>
+<p>A recipe is already a self-contained unit, and the longest one is 775 tokens, so I kept one chunk per recipe. I tested that choice against four alternatives. Splitting by section without the title dropped hybrid recall at 5 from 0.98 to 0.83. Adding the title back to every chunk recovered it.</p>
+<h3>Why no vector database?</h3>
+<p>With 111 vectors, a matrix multiplication gives exact results and takes almost no time. A vector database earns its place with much larger collections, frequent updates or filtered search at scale. I would start with pgvector if the project already used Postgres.</p>
+<h3>Is hybrid search always better?</h3>
+<p>Not in my tests. Hybrid was better on 2 questions, worse on 3 and tied on 41. Reciprocal Rank Fusion gives both rankings the same weight, so a weak keyword result can pull a correct answer down. I would want a larger test set before making a strong claim.</p>
+<h3>Tell me about a bug you found.</h3>
+<p>The fusion step was rewarding documents with a zero keyword score, based on file order. The average metric barely moved, from 0.89 to 0.90 after the fix, so the numbers alone would not have caught it. It showed up when reading individual results. The lesson is to look at examples as well as averages.</p>
+<h3>How do you reduce hallucinations?</h3>
+<p>Three ways: retrieve well, instruct the model to answer only from the provided recipes and to say when none fits, and return citations the user can check. That lowers the risk but does not remove it, so the next step is to evaluate the answers for faithfulness.</p>
+<h3>What are the limits of your evaluation?</h3>
+<p>It is small, and the questions were written with the recipe list in view, which makes them easier than real ones. It also covers retrieval only. I would collect real user questions and add answer-level checks.</p>
+<h3>Did you use AI to build it?</h3>
+<p>Yes, I built it with Claude Code. I set the goal and the constraints, and I can walk you through the design decisions and the code.</p>
+</div>
+<div class="nota"><p><b>Sobre a última pergunta:</b> diga a verdade. Os commits do repositório mostram a coautoria. Usar IA é comum hoje; o que pega mal é não saber explicar. Só diga "I can walk you through the code" quando for verdade, e é para isso que serve o próximo capítulo.</p></div>
+
+<h2 id="c13" class="segue">13. Exercícios</h2>
+<h3>No terminal</h3>
+<ol>
+  <li>Compare os métodos e explique a diferença em voz alta:
+<pre>python -m rag_receitas buscar "pão feito com aipim" -m bm25
+python -m rag_receitas buscar "pão feito com aipim" -m vetorial</pre></li>
+  <li>Rode <code>python -m rag_receitas avaliar --detalhe</code> e ache a pergunta que todos erram. Por que erram?</li>
+  <li>Escreva 10 perguntas suas em <code>data/perguntas.jsonl</code>, sem olhar as receitas antes, e rode de novo. A nota caiu? Este é o melhor exercício: melhora o projeto e vira assunto de entrevista.</li>
+  <li>Em <code>busca.py</code>, troque o 60 da RRF por 5 e meça. Depois desfaça.</li>
+  <li>Rode <code>python -m experimentos.cortes</code> (leva uns 3 minutos) e tente um corte seu.</li>
+</ol>
+<h3>No papel</h3>
+<ol>
+  <li>A receita certa ficou em 3º lugar numa busca. Quanto essa pergunta soma na conta do MRR? E se ficou em 7º, qual é o recall@5?</li>
+  <li>Uma receita está em 2º na vetorial e em 2º no BM25. Outra está em 1º na vetorial e não aparece no BM25. Quem ganha na RRF?</li>
+  <li>Por que "sal" pesa menos que "pequi" no BM25?</li>
+  <li>Você trocou o modelo de embedding e a busca ficou sem sentido. O que esqueceu de fazer?</li>
+  <li>A busca trouxe a receita certa, mas a resposta final está errada. Em que parte está o problema?</li>
+  <li>Alguém pede: "qual a média de calorias das sobremesas?". RAG resolve?</li>
+</ol>
+<h3>Respostas</h3>
+<ol>
+  <li>1/3, ou 0,33. Em 7º, o recall@5 é 0, porque ficou fora das cinco primeiras (e ela ainda soma 1/7 no MRR).</li>
+  <li>A que está em 2º nas duas: 1/62 + 1/62 = 0,0323, contra 1/61 = 0,0164.</li>
+  <li>Porque aparece em 81 das 111 receitas. Não ajuda a distinguir uma da outra.</li>
+  <li>Refazer o índice. Vetores de modelos diferentes não se comparam.</li>
+  <li>Na geração: nas instruções, no modelo ou no jeito de montar o pedido. A busca entregou o material certo.</li>
+  <li>Não. É uma conta sobre todos os registros. Use os campos estruturados do JSONL, com um filtro e uma média.</li>
+</ol>
+
+<h2 id="c14">14. Glossário português e inglês</h2>
+<dl>
+<dt>Alucinação<i>hallucination</i></dt><dd>Resposta inventada com aparência de certa.</dd>
+<dt>Banco vetorial<i>vector database</i></dt><dd>Banco feito para guardar embeddings e achar os mais próximos em grande volume.</dd>
+<dt>BM25<i>BM25</i></dt><dd>Fórmula de busca por palavras que considera raridade, repetição e tamanho do texto.</dd>
+<dt>Busca híbrida<i>hybrid search</i></dt><dd>Junta busca por sentido e busca por palavras.</dd>
+<dt>Citação<i>citation</i></dt><dd>Ligação entre um trecho da resposta e a fonte.</dd>
+<dt>Conjunto de teste<i>golden set</i></dt><dd>Perguntas com a resposta certa anotada, usadas para medir.</dd>
+<dt>Corte, pedaço<i>chunking, chunk</i></dt><dd>Divisão dos documentos em unidades de busca.</dd>
+<dt>Embedding<i>embedding</i></dt><dd>Lista de números que representa o sentido de um texto.</dd>
+<dt>Fidelidade<i>faithfulness</i></dt><dd>Quanto a resposta se apoia só no que as fontes dizem.</dd>
+<dt>Fine-tuning<i>fine-tuning</i></dt><dd>Treinar mais um modelo com exemplos, para mudar comportamento ou estilo.</dd>
+<dt>Grounding<i>grounding</i></dt><dd>Manter a resposta presa às fontes fornecidas.</dd>
+<dt>HNSW<i>HNSW</i></dt><dd>Índice aproximado muito usado em bancos vetoriais. Troca um pouco de exatidão por velocidade.</dd>
+<dt>IDF<i>inverse document frequency</i></dt><dd>Peso maior para palavras que aparecem em poucos documentos.</dd>
+<dt>Injeção de instruções<i>prompt injection</i></dt><dd>Ordem maliciosa escondida num documento que o modelo vai ler.</dd>
+<dt>Janela de contexto<i>context window</i></dt><dd>Máximo de tokens que o modelo consegue ler de uma vez.</dd>
+<dt>MRR<i>mean reciprocal rank</i></dt><dd>Média de 1 dividido pela posição do primeiro acerto.</dd>
+<dt>ONNX<i>ONNX</i></dt><dd>Formato de modelo que roda bem em CPU, sem precisar do PyTorch.</dd>
+<dt>PCA<i>principal component analysis</i></dt><dd>Técnica para resumir muitas dimensões em poucas. Usada no mapa do capítulo 5.</dd>
+<dt>Recall@k<i>recall at k</i></dt><dd>Fração dos documentos certos que apareceu entre os k primeiros.</dd>
+<dt>Reranker<i>reranker, cross-encoder</i></dt><dd>Modelo que relê pergunta e documento juntos para reordenar os primeiros resultados.</dd>
+<dt>RRF<i>reciprocal rank fusion</i></dt><dd>Junta rankings somando 1/(60 + posição).</dd>
+<dt>Similaridade de cosseno<i>cosine similarity</i></dt><dd>Medida de quanto dois vetores apontam para a mesma direção.</dd>
+<dt>Sobreposição<i>overlap</i></dt><dd>Trecho repetido entre pedaços vizinhos para não partir uma ideia.</dd>
+<dt>Palavras vazias<i>stopwords</i></dt><dd>Palavras muito comuns, ignoradas na busca por palavras.</dd>
+<dt>Token<i>token</i></dt><dd>Pedaço de palavra. Unidade de leitura e de cobrança dos modelos.</dd>
+</dl>
+<h3>Para ler depois</h3>
+<ul>
+  <li>Lewis e colegas, <i>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</i>, 2020: o artigo que deu nome à técnica.</li>
+  <li>Cormack, Clarke e Büttcher, <a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"><i>Reciprocal Rank Fusion</i></a>, 2009: a origem da RRF.</li>
+  <li>Documentação do Claude sobre <a href="https://platform.claude.com/docs/en/build-with-claude/search-results">resultados de busca com citação</a>.</li>
+</ul>
+<p class="cap">Dados das receitas: Brasil, Ministério da Saúde, <i>Alimentos Regionais Brasileiros</i>, 2ª ed., 2015, licença CC BY-NC-SA 4.0. Este guia usa trechos do livro e segue a mesma licença.</p>
+</body>
+</html>

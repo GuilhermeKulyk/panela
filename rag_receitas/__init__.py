@@ -1,4 +1,4 @@
-"""Panela: RAG enxuto sobre as receitas do livro "Alimentos Regionais Brasileiros"."""
+"""RAG-Receitas: RAG enxuto sobre as receitas do livro "Alimentos Regionais Brasileiros"."""
 
 from pathlib import Path
 
